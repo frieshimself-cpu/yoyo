@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Migration — The Real Numbers</title>
+  <meta name="description" content="What the data actually says about migration: an interactive, honest map of where the world's migrants live." />
+
+  <!-- Social share preview (shows a title + blurb when the link is posted) -->
+  <meta property="og:title" content="Migration — The Real Numbers" />
+  <meta property="og:description" content="What the data actually says about migration — an interactive, honest map. Every figure real and sourced." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+
+  <!-- Inline SVG favicon (no extra file needed) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230b1020' stroke='%232dd4bf' stroke-width='6'/><circle cx='50' cy='50' r='9' fill='%232dd4bf'/></svg>" />
+
+  <!-- Web font (same idea as the original: one clean font loaded from a CDN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MIGRATION&nbsp;·&nbsp;THE&nbsp;REAL&nbsp;NUMBERS</span>
+    </div>
+    <nav class="top-nav">
+      <a href="#map">Map</a>
+      <a href="#facts">Myth&nbsp;vs&nbsp;Fact</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <p class="eyebrow">An honest counter-tracker</p>
+    <h1>The data tells a calmer story.</h1>
+    <p class="subtitle">
+      Migration is one of the most lied-about topics online. Here is what the
+      actual numbers say — every figure on this page is real and sourced.
+    </p>
+
+    <!-- Countdown: positive target instead of a doomsday clock -->
+    <div class="countdown" aria-label="Countdown to World Refugee Day">
+      <p class="countdown-label">Counting down to <strong>World Refugee Day</strong> (20 June)</p>
+      <div class="countdown-clock" id="countdown">
+        <div class="unit"><span id="cd-days">0</span><label>days</label></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="cd-hours">00</span><label>hrs</label></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="cd-mins">00</span><label>min</label></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="cd-secs">00</span><label>sec</label></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STAT COUNTERS ===================== -->
+  <section class="stats" id="stats">
+    <!-- data-* attributes drive the count-up animation in app.js -->
+    <div class="stat" data-target="281" data-suffix="M" data-decimals="0">
+      <div class="stat-value">0</div>
+      <div class="stat-label">international migrants worldwide</div>
+      <div class="stat-note">≈ 3.6% of humanity — a share that's barely moved in decades</div>
+    </div>
+
+    <div class="stat" data-target="831" data-prefix="$" data-suffix="B" data-decimals="0">
+      <div class="stat-value">0</div>
+      <div class="stat-label">sent home as remittances (2022)</div>
+      <div class="stat-note">most of it flowing to lower- and middle-income countries</div>
+    </div>
+
+    <div class="stat" data-target="60" data-suffix="%" data-decimals="0">
+      <div class="stat-value">0</div>
+      <div class="stat-label">lower incarceration rate</div>
+      <div class="stat-note">U.S. immigrants vs. the U.S.-born — the "crime wave" isn't in the data</div>
+    </div>
+
+    <div class="stat" data-target="43.4" data-suffix="M" data-decimals="1">
+      <div class="stat-value">0</div>
+      <div class="stat-label">refugees worldwide</div>
+      <div class="stat-note">people who fled war or persecution, not invaders</div>
+    </div>
+  </section>
+
+  <!-- ===================== MAP ===================== -->
+  <section class="map-section" id="map">
+    <div class="map-head">
+      <div>
+        <h2>Where the world's migrants live</h2>
+        <p class="map-sub">
+          Darker = more international migrants call this country home.
+          Hover a country, or pick one below. Scroll to zoom, drag to pan.
+        </p>
+      </div>
+      <div class="country-picker">
+        <label for="country-select">Select a country</label>
+        <select id="country-select">
+          <option value="">— choose —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <svg id="map-svg" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World choropleth of migrant population"></svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+
+      <!-- Legend -->
+      <div class="legend">
+        <span class="legend-min">fewer</span>
+        <span class="legend-bar"></span>
+        <span class="legend-max">more migrants</span>
+      </div>
+    </div>
+
+    <!-- Detail panel updated on hover/click/select -->
+    <div class="detail" id="detail">
+      <h3 id="detail-name">Pick a country</h3>
+      <p id="detail-body">Hover the map or use the dropdown to see how many international migrants live there.</p>
+    </div>
+  </section>
+
+  <!-- ===================== MYTH VS FACT ===================== -->
+  <section class="facts" id="facts">
+    <h2>Myth vs. Fact</h2>
+    <div class="fact-grid">
+
+      <article class="fact-card">
+        <p class="myth"><span>MYTH</span> Immigrants drive up crime.</p>
+        <p class="fact"><span>FACT</span> In the U.S., immigrants — including the undocumented — are
+          incarcerated at <strong>lower</strong> rates than people born in the country. A 2024 study
+          found immigrants have been roughly <strong>60% less likely</strong> to be imprisoned than the
+          U.S.-born for over a century.</p>
+        <p class="src">Abramitzky et&nbsp;al., NBER 2024</p>
+      </article>
+
+      <article class="fact-card">
+        <p class="myth"><span>MYTH</span> It's an "invasion" — they're flooding in.</p>
+        <p class="fact"><span>FACT</span> International migrants are about <strong>3.6%</strong> of the
+          world's population, a share that has stayed remarkably stable for decades. Most people never
+          migrate at all.</p>
+        <p class="src">UN DESA, International Migrant Stock 2020</p>
+      </article>
+
+      <article class="fact-card">
+        <p class="myth"><span>MYTH</span> Immigrants are a drain on the economy.</p>
+        <p class="fact"><span>FACT</span> Immigrants and their children founded about <strong>45% of
+          Fortune 500 companies</strong>, and immigrants make up a larger share of the U.S. workforce
+          (~17%) than of its population (~14%), paying hundreds of billions in taxes.</p>
+        <p class="src">American Immigration Council; New American Economy</p>
+      </article>
+
+      <article class="fact-card">
+        <p class="myth"><span>MYTH</span> Refugees are a security threat.</p>
+        <p class="fact"><span>FACT</span> The estimated annual chance of an American being killed in a
+          terrorist attack committed by a refugee is about <strong>1 in 3.86 billion</strong>. You are
+          far likelier to be struck by lightning.</p>
+        <p class="src">Nowrasteh, Cato Institute 2016</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== SOURCES / FOOTER ===================== -->
+  <footer class="site-footer" id="sources">
+    <h2>Sources &amp; honesty notes</h2>
+    <ul class="sources">
+      <li>Migrant population by country & the 281M / 3.6% figures — <strong>UN DESA, International Migrant Stock 2020</strong>. Map values are rounded and illustrative.</li>
+      <li>$831B remittances (2022) — <strong>World Bank / KNOMAD</strong>, via IOM World Migration Report 2024.</li>
+      <li>60% lower incarceration — <strong>Abramitzky, Boustan et al., NBER Working Paper 2024</strong>.</li>
+      <li>43.4M refugees — <strong>UNHCR</strong>, mid-2024 global trends.</li>
+      <li>Economic contribution — <strong>American Immigration Council</strong> & New American Economy.</li>
+      <li>Refugee terrorism risk — <strong>Alex Nowrasteh, Cato Institute (2016)</strong>.</li>
+    </ul>
+    <p class="footer-note">
+      Built as a learning project — a humane remake of an anti-immigrant "tracker," using real data.
+      Not affiliated with any organization. Numbers are accurate to the cited sources at time of writing;
+      always check the originals before quoting.
+    </p>
+  </footer>
+
+  <!-- Libraries (loaded from CDN, same approach as most map sites) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="app.js"></script>
+</body>
+</html>

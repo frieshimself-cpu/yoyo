@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Migration — The Real Numbers
+   A calm, dark theme. Same "dark + one accent" feel as the original site,
+   but the accent is a hopeful teal/green instead of alarm-red.
+   Everything is driven by CSS variables so you can re-skin it in seconds.
+   ========================================================================== */
+
+:root {
+  --bg:        #0b1020;   /* page background  */
+  --bg-2:      #0f1830;   /* panels           */
+  --bg-3:      #16213f;   /* hover / raised    */
+  --border:    #1e2a48;
+  --text:      #e8eef9;
+  --muted:     #93a3c2;
+  --accent:    #2dd4bf;   /* teal             */
+  --accent-2:  #38bdf8;   /* sky              */
+  --good:      #4ade80;   /* green            */
+  --warn:      #f59e8b;   /* soft coral (myth tag) */
+  --radius:    16px;
+  --maxw:      1100px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #11214a 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, #122b2a 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.15; margin: 0 0 .5rem; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+section, header, footer { padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 5vw, 3rem); }
+section, footer { max-width: var(--maxw); margin: 0 auto; }
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: var(--maxw); margin: 0 auto;
+  padding-top: 1.5rem; padding-bottom: 1.5rem;
+}
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; letter-spacing: .08em; font-size: .82rem; }
+.brand-dot { width: 12px; height: 12px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 14px var(--accent); }
+.top-nav a { color: var(--muted); margin-left: 1.4rem; font-size: .9rem; font-weight: 500; }
+.top-nav a:hover { color: var(--text); text-decoration: none; }
+
+/* ---------- Hero ---------- */
+.hero { text-align: center; padding-top: 1rem; }
+.eyebrow {
+  text-transform: uppercase; letter-spacing: .22em; font-size: .72rem;
+  color: var(--accent); font-weight: 700; margin: 0 0 1rem;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800;
+  background: linear-gradient(180deg, #ffffff, #b9c6e6);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.subtitle { color: var(--muted); max-width: 620px; margin: 0 auto 2rem; font-size: 1.08rem; }
+
+/* ---------- Countdown ---------- */
+.countdown {
+  display: inline-block; padding: 1.1rem 1.4rem;
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.countdown-label { margin: 0 0 .7rem; color: var(--muted); font-size: .85rem; }
+.countdown-label strong { color: var(--text); }
+.countdown-clock { display: flex; align-items: baseline; justify-content: center; gap: .35rem; }
+.countdown-clock .unit { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+.countdown-clock .unit span {
+  font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.countdown-clock .unit label { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.countdown-clock .sep { font-size: 1.6rem; color: var(--border); font-weight: 700; }
+
+/* ---------- Stat counters ---------- */
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+}
+.stat {
+  background: linear-gradient(180deg, var(--bg-2), #0c1428);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.4rem 1.3rem; text-align: left;
+}
+.stat-value {
+  font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 800; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.stat-label { font-weight: 600; margin-top: .2rem; }
+.stat-note { color: var(--muted); font-size: .82rem; margin-top: .45rem; }
+
+/* ---------- Map ---------- */
+.map-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.map-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.map-sub { color: var(--muted); max-width: 560px; margin: 0; font-size: .92rem; }
+
+.country-picker { display: flex; flex-direction: column; gap: .35rem; }
+.country-picker label { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.country-picker select {
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: .6rem .8rem; font: inherit; min-width: 220px; cursor: pointer;
+}
+
+.map-wrap {
+  position: relative; background: var(--bg-2);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem;
+  overflow: hidden;
+}
+#map-svg { width: 100%; height: auto; display: block; cursor: grab; }
+#map-svg:active { cursor: grabbing; }
+
+.country {
+  stroke: #0b1020; stroke-width: .4; transition: fill .15s ease, opacity .15s ease;
+}
+.country:hover { opacity: .85; }
+.country.selected { stroke: var(--accent); stroke-width: 1.6; }
+
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: #0a1226; border: 1px solid var(--border); border-radius: 10px;
+  padding: .5rem .7rem; font-size: .85rem; max-width: 240px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.45); transform: translate(-50%, -120%);
+}
+.tooltip .tt-name { font-weight: 700; }
+.tooltip .tt-val { color: var(--accent); font-weight: 600; }
+
+.legend {
+  position: absolute; left: 1rem; bottom: 1rem;
+  display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--muted);
+  background: rgba(11,16,32,.7); padding: .4rem .6rem; border-radius: 8px; backdrop-filter: blur(4px);
+}
+.legend-bar {
+  width: 120px; height: 10px; border-radius: 5px;
+  /* mirrors the d3 GnBu colour ramp used for the map fills */
+  background: linear-gradient(90deg, #0c2230, #2a7f8e, #2dd4bf, #d9f9ef);
+}
+
+/* ---------- Detail panel ---------- */
+.detail {
+  margin-top: 1rem; background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.1rem 1.3rem; min-height: 84px;
+}
+.detail h3 { color: var(--accent); font-size: 1.15rem; }
+.detail p { margin: 0; color: var(--muted); }
+.detail .big { color: var(--text); font-weight: 700; }
+
+/* ---------- Myth vs Fact ---------- */
+.facts h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1.3rem; }
+.fact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.fact-card {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.3rem;
+}
+.fact-card .myth, .fact-card .fact { margin: 0 0 .7rem; }
+.fact-card .myth { color: var(--muted); }
+.fact-card .fact { color: var(--text); }
+.fact-card span {
+  display: inline-block; font-size: .66rem; font-weight: 800; letter-spacing: .1em;
+  padding: .18rem .5rem; border-radius: 6px; margin-right: .5rem; vertical-align: middle;
+}
+.fact-card .myth span { background: rgba(245,158,139,.15); color: var(--warn); }
+.fact-card .fact span { background: rgba(74,222,128,.15); color: var(--good); }
+.fact-card strong { color: var(--text); }
+.fact-card .src { margin: 0; font-size: .76rem; color: var(--muted); font-style: italic; }
+
+/* ---------- Footer ---------- */
+.site-footer { border-top: 1px solid var(--border); color: var(--muted); }
+.site-footer h2 { font-size: 1.2rem; color: var(--text); }
+.sources { padding-left: 1.1rem; font-size: .88rem; }
+.sources li { margin-bottom: .4rem; }
+.sources strong { color: var(--text); }
+.footer-note { font-size: .82rem; margin-top: 1.2rem; opacity: .85; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 880px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .fact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: 1fr; }
+  .top-nav { display: none; }
+  .countdown-clock .unit { min-width: 46px; }
+  .countdown-clock .unit span { font-size: 1.5rem; }
+}
