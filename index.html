@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cleantracker — watching the world switch to clean power</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+/* =====================================================================
+   THEME — dark "tracker dashboard" look.
+   The whole visual identity of sites like this is: near-black background,
+   one saturated accent color, huge tabular numerals, ALL-CAPS labels.
+   Swap the accent + wording and the exact same shell tells any story.
+   ===================================================================== */
+:root {
+  --bg: #0a0f0d;
+  --card: #101713;
+  --line: #1e2a23;
+  --ink: #e7f3ec;
+  --muted: #8aa396;
+  --accent: #34d399;
+  --accent-soft: rgba(52, 211, 153, .12);
+  --select: #fbbf24;          /* highlight color for the picked country */
+  --radius: 14px;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* faint radial glow behind the hero, a cheap way to add depth */
+  background-image: radial-gradient(900px 420px at 50% -80px, var(--accent-soft), transparent);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+a { color: var(--accent); }
+
+/* ---------- header ---------- */
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand { font-size: 22px; font-weight: 800; letter-spacing: -.5px; }
+.brand span { color: var(--accent); }
+.range { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+/* ---------- generic card ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-top: 18px;
+}
+.card h2 {
+  font-size: 12px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+}
+
+/* ---------- countdown hero ----------
+   The signature element of "tracker" sites: a giant ticking clock toward
+   some date, which manufactures urgency regardless of what the date is.
+   Here it counts down to the COP28 pledge deadline (triple renewables
+   by end of 2030) — same mechanic, real deadline. */
+.hero { text-align: center; padding: 34px 22px; }
+.hero h1 { font-size: clamp(19px, 3.4vw, 30px); letter-spacing: .04em; text-transform: uppercase; }
+.hero h1 em { color: var(--accent); font-style: normal; }
+.hero p { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.digits { display: flex; justify-content: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.digit {
+  background: #0c1410; border: 1px solid var(--line); border-radius: 12px;
+  min-width: 96px; padding: 14px 10px 10px;
+}
+.digit b {
+  display: block; font-family: var(--mono); font-size: clamp(30px, 5vw, 44px);
+  font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums;
+}
+.digit small { color: var(--muted); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+
+/* ---------- stat boxes ---------- */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+.stat .big {
+  font-family: var(--mono); font-size: clamp(26px, 3.6vw, 36px); font-weight: 700;
+  color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.stat .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+/* pulsing "LIVE" dot — pure CSS, the universal "this is happening now" cue */
+.live { display: inline-flex; align-items: center; gap: 7px; }
+.live::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); animation: pulse 1.6s ease-out infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); }
+  100% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+}
+/* progress bar toward the 11 TW goal */
+.bar { height: 10px; background: #0c1410; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #15803d, var(--accent)); border-radius: 99px; transition: width 1.2s ease; }
+
+/* ---------- map + side panel ---------- */
+.cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: stretch; }
+.map-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+select {
+  background: #0c1410; color: var(--ink); border: 1px solid var(--line);
+  border-radius: 9px; padding: 8px 12px; font-size: 14px; max-width: 240px;
+}
+#map svg { width: 100%; height: auto; display: block; }
+.country { stroke: #0a0f0d; stroke-width: .5; cursor: pointer; transition: opacity .15s; }
+.country:hover { opacity: .82; }
+.country.selected { stroke: var(--select); stroke-width: 1.4; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.legend .ramp {
+  flex: 1; height: 10px; border-radius: 99px; max-width: 260px;
+  /* CSS gradient approximating the d3 color scale below — for display only */
+  background: linear-gradient(90deg, #13211b, #14532d, #15803d, #22c55e, #86efac);
+}
+/* tooltip is one absolutely-positioned div moved to the cursor on hover */
+#tip {
+  position: fixed; pointer-events: none; display: none; z-index: 10;
+  background: #0c1410; border: 1px solid var(--line); border-radius: 9px;
+  padding: 8px 12px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+#tip b { color: var(--accent); font-family: var(--mono); }
+
+/* ---------- detail panel ---------- */
+.panel .name { font-size: 21px; font-weight: 800; }
+.panel .pct { font-family: var(--mono); font-size: 46px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.panel .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.panel .vs { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.panel .vs .bar { margin-top: 6px; }
+#spark { width: 100%; height: auto; margin-top: 18px; }
+.spark-note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+/* ---------- milestone feed ---------- */
+.feed-item { min-height: 76px; transition: opacity .45s; }
+.feed-item .when { color: var(--accent); font-family: var(--mono); font-size: 13px; }
+.feed-item .what { margin-top: 4px; font-size: 16px; }
+.feed-item .src { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+footer { margin-top: 26px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+
+@media (max-width: 900px) {
+  .stats, .cols { grid-template-columns: 1fr; }
+  .digit { min-width: 72px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">clean<span>tracker</span> ⚡</div>
+    <div class="range">data: 2000 — today</div>
+  </header>
+
+  <!-- ============ COUNTDOWN HERO ============ -->
+  <section class="card hero">
+    <h1>Time until the world's <em>2030 renewables deadline</em></h1>
+    <p>At COP28, 130+ countries pledged to triple global renewable capacity to ~11,000 GW by the end of 2030.</p>
+    <div class="digits" id="countdown">
+      <div class="digit"><b id="cd-d">—</b><small>days</small></div>
+      <div class="digit"><b id="cd-h">—</b><small>hours</small></div>
+      <div class="digit"><b id="cd-m">—</b><small>min</small></div>
+      <div class="digit"><b id="cd-s">—</b><small>sec</small></div>
+    </div>
+  </section>
+
+  <!-- ============ STAT BOXES ============ -->
+  <section class="stats">
+    <div class="card stat">
+      <h2>Global electricity from renewables</h2>
+      <div class="big" id="worldShare">0%</div>
+      <div class="sub" id="worldShareSub">— · Ember, via Our World in Data</div>
+    </div>
+    <div class="card stat">
+      <h2 class="live">Solar installed since you opened this page</h2>
+      <div class="big" id="solarTicker">0 kW</div>
+      <div class="sub">world average build rate: ≈14.3 kW every second (452 GW added in 2024 · IRENA)</div>
+    </div>
+    <div class="card stat">
+      <h2>Progress toward the 11,000 GW goal</h2>
+      <div class="big" id="capNow">—</div>
+      <div class="sub" id="capSub">extrapolated from the 2024 build rate · IRENA</div>
+      <div class="bar"><i id="capBar"></i></div>
+    </div>
+  </section>
+
+  <!-- ============ MAP + DETAIL PANEL ============ -->
+  <section class="cols">
+    <div class="card">
+      <div class="map-head">
+        <h2 style="margin:0">Share of electricity from renewables, by country</h2>
+        <select id="countrySelect"><option value="">— pick a country —</option></select>
+      </div>
+      <div id="map"></div>
+      <div class="legend">
+        <span>0%</span><div class="ramp"></div><span>100%</span>
+        <span style="margin-left:14px">◼ no data</span>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <h2>Country detail</h2>
+      <div class="name" id="pName">🌍 World</div>
+      <div class="pct" id="pPct">—</div>
+      <div class="meta" id="pMeta">—</div>
+      <div class="vs">
+        vs. world average <span id="pVs"></span>
+        <div class="bar"><i id="pBarSelf"></i></div>
+      </div>
+      <svg id="spark" viewBox="0 0 300 92" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="spark-note">trend since 2000 · <span style="color:var(--accent)">— country</span> · ┄ world</div>
+    </div>
+  </section>
+
+  <!-- ============ MILESTONE FEED ============ -->
+  <section class="card">
+    <h2 class="live">Milestone feed</h2>
+    <div class="feed-item" id="feed">
+      <div class="when" id="feedWhen">—</div>
+      <div class="what" id="feedWhat">Loading milestones…</div>
+      <div class="src" id="feedSrc"></div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Sources & licenses.</strong>
+    Country shares: Ember Yearly Electricity Data, via
+    <a href="https://ourworldindata.org/grapher/share-electricity-renewables">Our World in Data</a> (CC-BY).
+    Capacity totals & build rates: IRENA, <em>Renewable Capacity Statistics 2025</em> (4,448 GW installed end-2024; +585 GW in 2024, of which ~452 GW solar).
+    Map geometry: <a href="https://github.com/topojson/world-atlas">world-atlas</a> / Natural Earth (public domain). Rendering: D3.js (ISC).
+    <br>
+    Educational rebuild of the "live tracker" frontend pattern. The countdown and map read real published data;
+    the "live" counters are extrapolations from annual averages — no statistic on this page updates in real time,
+    which is true of most sites built this way. See the README for how each piece works.
+  </footer>
+</div>
+
+<div id="tip"></div>
+
+<!-- Libraries and data are local files loaded as plain script tags, so the
+     page works offline when opened straight from disk (fetch()/XHR would be
+     blocked on file:// URLs, <script src> is not). -->
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson.min.js"></script>
+<script src="data/atlas.js"></script>      <!-- window.WORLD_ATLAS -->
+<script src="data/renewables.js"></script> <!-- window.RENEW -->
+
+<script>
+/* =====================================================================
+   1. COUNTDOWN — the simplest trick on the page.
+   Pick a target date, subtract "now" once a second, split the remainder
+   into days/hours/minutes/seconds. That's the entire mechanism behind
+   every doomsday-style clock on the web.
+   ===================================================================== */
+const TARGET = new Date("2030-12-31T23:59:59Z"); // COP28 tripling-pledge deadline
+const pad = n => String(n).padStart(2, "0");
+
+function tickCountdown() {
+  let ms = Math.max(0, TARGET - Date.now());
+  const d = Math.floor(ms / 864e5);
+  const h = Math.floor(ms / 36e5) % 24;
+  const m = Math.floor(ms / 6e4) % 60;
+  const s = Math.floor(ms / 1e3) % 60;
+  cdD.textContent = d.toLocaleString();
+  cdH.textContent = pad(h); cdM.textContent = pad(m); cdS.textContent = pad(s);
+}
+const [cdD, cdH, cdM, cdS] = ["cd-d", "cd-h", "cd-m", "cd-s"].map(id => document.getElementById(id));
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* =====================================================================
+   2. "LIVE" COUNTERS — how tracker sites fake real-time data.
+   Nobody has a per-second feed of solar installations (or anything else
+   these sites claim to count). The trick: take a published ANNUAL total,
+   divide by the seconds in a year, multiply by time elapsed since page
+   load, and repaint every animation frame. It looks like a live feed;
+   it's arithmetic on one yearly number. Labeled honestly here.
+   ===================================================================== */
+const SOLAR_ADDED_2024_GW = 452;   // IRENA Renewable Capacity Statistics 2025
+const RENEW_ADDED_2024_GW = 585;   // ditto — all renewables
+const RENEW_TOTAL_END_2024_GW = 4448;
+const GOAL_GW = 11000;             // COP28: triple capacity by 2030
+const SEC_PER_YEAR = 365.25 * 864e5 / 1e3;
+const SOLAR_W_PER_SEC = SOLAR_ADDED_2024_GW * 1e9 / SEC_PER_YEAR; // ≈ 14,330 W/s
+
+const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const fmt1 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function fmtPower(watts) { // adaptive units so the number stays readable
+  if (watts < 1e6) return fmt.format(watts / 1e3) + " kW";
+  if (watts < 1e9) return fmt1.format(watts / 1e6) + " MW";
+  return fmt1.format(watts / 1e9) + " GW";
+}
+
+const t0 = Date.now();
+const solarEl = document.getElementById("solarTicker");
+(function paintTicker() {
+  const elapsedSec = (Date.now() - t0) / 1e3;
+  solarEl.textContent = fmtPower(elapsedSec * SOLAR_W_PER_SEC);
+  requestAnimationFrame(paintTicker);
+})();
+
+// Progress bar: capacity extrapolated from end-2024 at the 2024 build rate.
+// Conservative — real additions have been accelerating year over year.
+const yearsSince2025 = (Date.now() - new Date("2025-01-01T00:00:00Z")) / (SEC_PER_YEAR * 1e3);
+const capNowGW = RENEW_TOTAL_END_2024_GW + RENEW_ADDED_2024_GW * Math.max(0, yearsSince2025);
+const capPct = capNowGW / GOAL_GW * 100;
+document.getElementById("capNow").textContent = fmt.format(capNowGW) + " GW";
+document.getElementById("capSub").textContent =
+  `≈ ${fmt1.format(capPct)}% of the goal · extrapolated from the 2024 build rate · IRENA`;
+requestAnimationFrame(() => document.getElementById("capBar").style.width = capPct + "%");
+
+/* =====================================================================
+   3. COUNT-UP ANIMATION — numbers that "roll up" on page load.
+   Standard dashboard flourish: animate 0 → value with an easing curve
+   so the stat feels weighty. requestAnimationFrame + easeOutCubic.
+   ===================================================================== */
+const WORLD = RENEW.world; // {pct, year, series} from data/renewables.js
+function countUp(el, target, suffix, duration = 1400) {
+  const start = performance.now();
+  (function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = (target * eased).toFixed(1) + suffix;
+    if (t < 1) requestAnimationFrame(frame);
+  })(performance.now());
+}
+countUp(document.getElementById("worldShare"), WORLD.pct, "%");
+document.getElementById("worldShareSub").textContent =
+  `${WORLD.year} · Ember, via Our World in Data`;
+
+/* =====================================================================
+   4. CHOROPLETH MAP — the centerpiece.
+   Recipe used by virtually every "country map" site:
+     a. Ship geometry as TopoJSON (compact shared-border encoding).
+     b. topojson.feature() unpacks it into GeoJSON polygons.
+     c. A d3 geo projection turns lon/lat into x/y; geoPath builds an
+        SVG path string per country.
+     d. A color scale maps your statistic → fill color. The scale IS the
+        editorial voice: same data reads "progress" in green or "threat"
+        in red. Choose deliberately.
+     e. Join data to shapes by country name/id and wire up hover + click.
+   ===================================================================== */
+const DATA = RENEW.countries; // { "Brazil": {pct, year, series}, ... }
+
+const color = d3.scaleSequential()
+  .domain([0, 100])
+  .interpolator(d3.interpolateRgbBasis(["#13211b", "#14532d", "#15803d", "#22c55e", "#86efac"]));
+const NO_DATA = "#1a2220";
+
+const features = topojson.feature(WORLD_ATLAS, WORLD_ATLAS.objects.countries).features
+  .filter(f => f.properties.name !== "Antarctica"); // standard choropleth crop
+
+const W = 960, H = 500;
+const projection = d3.geoNaturalEarth1()
+  .fitSize([W, H], { type: "FeatureCollection", features });
+const geoPath = d3.geoPath(projection);
+
+const svg = d3.select("#map").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+const tip = document.getElementById("tip");
+
+const paths = svg.selectAll("path")
+  .data(features)
+  .join("path")
+  .attr("class", "country")
+  .attr("d", geoPath)
+  .attr("fill", f => DATA[f.properties.name] ? color(DATA[f.properties.name].pct) : NO_DATA)
+  .on("mousemove", (ev, f) => {
+    const d = DATA[f.properties.name];
+    tip.style.display = "block";
+    tip.style.left = (ev.clientX + 14) + "px";
+    tip.style.top = (ev.clientY + 14) + "px";
+    tip.innerHTML = d
+      ? `${f.properties.name}: <b>${d.pct}%</b> renewable <span style="color:var(--muted)">(${d.year})</span>`
+      : `${f.properties.name}: no data`;
+  })
+  .on("mouseleave", () => tip.style.display = "none")
+  .on("click", (ev, f) => DATA[f.properties.name] && selectCountry(f.properties.name));
+
+/* =====================================================================
+   5. COUNTRY DROPDOWN — same selection model as the map, second entry
+   point. Keeping one selectCountry() function as the single source of
+   truth means map clicks and dropdown changes can never disagree.
+   ===================================================================== */
+const names = Object.keys(DATA).sort();
+const sel = document.getElementById("countrySelect");
+for (const n of names) sel.add(new Option(n, n));
+sel.onchange = () => sel.value && selectCountry(sel.value);
+
+// Pre-compute ranks once (1 = highest renewable share)
+const rank = new Map(names.slice().sort((a, b) => DATA[b].pct - DATA[a].pct).map((n, i) => [n, i + 1]));
+
+/* =====================================================================
+   6. DETAIL PANEL + SPARKLINE — the drill-down view.
+   ===================================================================== */
+const pName = document.getElementById("pName"), pPct = document.getElementById("pPct"),
+      pMeta = document.getElementById("pMeta"), pVs = document.getElementById("pVs"),
+      pBarSelf = document.getElementById("pBarSelf");
+
+function selectCountry(name) {
+  const d = DATA[name];
+  paths.classed("selected", f => f.properties.name === name);
+  sel.value = name;
+  pName.textContent = name;
+  pPct.textContent = d.pct + "%";
+  pMeta.textContent = `of electricity from renewables (${d.year}) · rank ${rank.get(name)} of ${names.length}`;
+  const diff = d.pct - WORLD.pct;
+  pVs.textContent = `(${diff >= 0 ? "+" : ""}${diff.toFixed(1)} pts)`;
+  pVs.style.color = diff >= 0 ? "var(--accent)" : "#f87171";
+  pBarSelf.style.width = d.pct + "%";
+  drawSpark(d.series);
+}
+
+function showWorld() { // default view before any country is picked
+  pName.textContent = "🌍 World";
+  pPct.textContent = WORLD.pct + "%";
+  pMeta.textContent = `of electricity from renewables (${WORLD.year})`;
+  pVs.textContent = "(baseline)";
+  pBarSelf.style.width = WORLD.pct + "%";
+  drawSpark(null);
+}
+
+/* Sparkline: a fixed 0–100% y-axis so every country is judged on the
+   same scale — rescaling y to each country's own range is the classic
+   way charts exaggerate (or hide) a trend. */
+const spark = d3.select("#spark");
+function drawSpark(series) {
+  spark.selectAll("*").remove();
+  const m = { l: 26, r: 6, t: 8, b: 16 }, w = 300, h = 92;
+  const allYears = WORLD.series.map(p => p[0]);
+  const x = d3.scaleLinear().domain(d3.extent(allYears)).range([m.l, w - m.r]);
+  const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
+  const line = d3.line().x(p => x(p[0])).y(p => y(p[1]));
+
+  for (const gv of [0, 50, 100]) // gridlines + axis labels
+    spark.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(gv)).attr("y2", y(gv))
+      .attr("stroke", "#1e2a23"),
+    spark.append("text").text(gv).attr("x", m.l - 5).attr("y", y(gv) + 3)
+      .attr("text-anchor", "end").attr("font-size", 8).attr("fill", "#8aa396");
+  for (const yr of [2000, 2010, 2020])
+    spark.append("text").text(yr).attr("x", x(yr)).attr("y", h - 4)
+      .attr("text-anchor", "middle").attr("font-size", 8).attr("fill", "#8aa396");
+
+  spark.append("path").attr("d", line(WORLD.series)) // world reference line
+    .attr("fill", "none").attr("stroke", "#8aa396").attr("stroke-dasharray", "3 3");
+
+  if (series) {
+    spark.append("path").attr("d", line(series))
+      .attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.8);
+    const last = series[series.length - 1];
+    spark.append("circle").attr("cx", x(last[0])).attr("cy", y(last[1]))
+      .attr("r", 3).attr("fill", "var(--accent)");
+  }
+}
+showWorld();
+
+/* =====================================================================
+   7. MILESTONE FEED — the rotating "news" box.
+   The original polls a news API and injects whatever matches its
+   keywords. Same UI here, but fed from a vetted, hand-written list of
+   real dated events: rotate an index on a timer, fade out, swap, fade in.
+   ===================================================================== */
+const MILESTONES = [
+  { when: "Sep 2024", what: "The UK shuts its last coal plant, Ratcliffe-on-Soar — ending 142 years of coal-fired electricity.", src: "National Grid ESO" },
+  { when: String(WORLD.year), what: `Renewables reach ${WORLD.pct}% of global electricity generation — the live figure on this page's map.`, src: "Ember, via Our World in Data" },
+  { when: "2024", what: "The world installs 585 GW of new renewable capacity in a single year — a record ~15% jump.", src: "IRENA" },
+  { when: "2024", what: "China installs roughly 277 GW of solar in one year — more than the rest of the world combined.", src: "China National Energy Administration" },
+  { when: "Apr 2024", what: "Renewables cover roughly 95% of Portugal's monthly electricity demand.", src: "REN (Portugal grid operator)" },
+  { when: "2024", what: "Nearly 9 in 10 new cars sold in Norway are fully electric.", src: "OFV (Norwegian Road Federation)" },
+];
+const feedEl = document.getElementById("feed");
+const [fWhen, fWhat, fSrc] = ["feedWhen", "feedWhat", "feedSrc"].map(id => document.getElementById(id));
+let fi = 0;
+function showMilestone() {
+  const m = MILESTONES[fi % MILESTONES.length];
+  fWhen.textContent = m.when; fWhat.textContent = m.what; fSrc.textContent = "— " + m.src;
+  feedEl.style.opacity = 1;
+  fi++;
+}
+showMilestone();
+setInterval(() => {
+  feedEl.style.opacity = 0;                 // fade out…
+  setTimeout(showMilestone, 450);           // …swap content, fade back in
+}, 6500);
+
+/* HOW A LIVE NEWS BOX WOULD WORK (inert — for study only):
+   the original site does roughly this on a timer, then renders whatever
+   headlines come back. Note there is no vetting step — whatever the API
+   returns for the keywords gets shown, which is how those boxes are
+   always "finding" something.
+
+   async function pollNews() {
+     const r = await fetch("https://newsapi.example/v2/everything" +
+       "?q=solar OR renewable&sortBy=publishedAt&apiKey=YOUR_KEY");
+     const { articles } = await r.json();
+     fWhat.textContent = articles[0].title;   // <- straight onto the page
+   }
+   setInterval(pollNews, 60_000);
+*/
+</script>
+</body>
+</html>
