@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Migration Data Explorer — interactive D3 choropleth of Europe: international migrant share and 2024 asylum applications, with live global estimates." />
+  <title>Migration Data Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="intro-overlay" id="introOverlay" aria-hidden="true">
+    <div class="intro-stage">
+      <p class="intro-kicker">EUROPE · 2020–2024 DATA</p>
+      <h2 class="intro-title">MIGRATION DATA EXPLORER</h2>
+      <p class="intro-sub">loading map…</p>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="site-mark" aria-hidden="true">▤</div>
+        <div>
+          <p class="eyebrow">UN DESA · Eurostat · 2020–2024</p>
+          <h1 class="site-title">Migration Data Explorer</h1>
+          <p class="subtitle">Click any country for migrant-population and asylum statistics.</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="legend" aria-label="Map color legend">
+          <span class="legend-label">Lower share</span>
+          <div class="legend-bar" role="img" aria-label="Dark to bright gradient, brighter means higher migrant share of population"></div>
+          <span class="legend-label">Higher share</span>
+        </div>
+        <p class="legend-caption">Shading: international migrants as % of population (2020)</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="counter-banner" id="counterPanel" aria-live="polite">
+      <div class="counter-banner-inner">
+        <p class="counter-value"><span id="liveCounter">—</span></p>
+        <div class="counter-copy">
+          <p class="counter-headline">ESTIMATED INTERNATIONAL MIGRANTS WORLDWIDE RIGHT NOW</p>
+          <p class="counter-status" id="counterStatus">Linear estimate between UN DESA anchors: 281M (mid-2020) → 304M (mid-2024) · ≈3.7% of world population</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout-body">
+      <section class="map-panel" aria-label="Interactive map of Europe">
+        <div class="map-radar" aria-hidden="true"></div>
+        <div id="mapTooltip" class="map-tooltip" hidden></div>
+        <svg id="europeMap" viewBox="0 0 960 720" role="img" aria-label="Choropleth map of Europe"></svg>
+        <p class="map-hint">Scroll to zoom · drag to pan · click a country for details</p>
+      </section>
+
+      <aside class="detail-panel" id="detailPanel" aria-live="polite">
+        <div class="detail-empty" id="detailEmpty">
+          <h2>Select a country</h2>
+          <p>Countries are shaded by the share of residents who are international migrants (foreign-born), mid-2020 UN estimates. Brighter = higher share.</p>
+        </div>
+        <article class="detail-content" id="detailContent" hidden>
+          <h2 class="detail-country" id="countryName">—</h2>
+
+          <div class="detail-stat-row">
+            <div class="detail-stat-copy">
+              <p class="detail-label">POPULATION (2024 EST.)</p>
+              <p class="detail-value" id="statPopulation">—</p>
+            </div>
+          </div>
+
+          <div class="detail-stat-row">
+            <div class="detail-stat-copy">
+              <p class="detail-label">INTERNATIONAL MIGRANTS LIVING HERE (2020)</p>
+              <p class="detail-value" id="statMigrants">—</p>
+              <div class="share-bar" aria-hidden="true"><div class="share-bar-fill" id="shareBarFill"></div></div>
+              <p class="detail-sub" id="statShare">—</p>
+            </div>
+          </div>
+
+          <div class="detail-stat-row">
+            <div class="detail-stat-copy">
+              <p class="detail-label">FIRST-TIME ASYLUM APPLICANTS, 2024</p>
+              <p class="detail-value detail-value-sm" id="statAsylum">—</p>
+            </div>
+          </div>
+
+          <section class="detail-case-box" id="spotlightBox" aria-live="polite">
+            <p class="detail-label detail-label-case">COUNTRY SNAPSHOT · WIKIPEDIA</p>
+            <p class="case-loading" id="caseLoading">Loading snapshot…</p>
+            <div class="case-content" id="caseContent" hidden>
+              <img class="case-image" id="caseImage" width="320" height="180" alt="" hidden />
+              <h3 class="case-title" id="caseTitle"></h3>
+              <p class="case-snippet" id="caseSnippet"></p>
+              <a class="case-link" id="caseLink" href="#" target="_blank" rel="noopener noreferrer">Read on Wikipedia →</a>
+            </div>
+            <p class="case-empty" id="caseEmpty" hidden></p>
+          </section>
+        </article>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p id="disclaimerText"></p>
+    <p class="sources" id="sourcesText"></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
